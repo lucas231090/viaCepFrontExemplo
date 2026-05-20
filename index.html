@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Buscador de CEP</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; }
+    input { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+    button { margin-top: 10px; padding: 10px 20px; background: #4f46e5; color: white;
+             border: none; border-radius: 8px; cursor: pointer; font-size: 15px; }
+    #resultado { margin-top: 20px; background: #f1f5f9; padding: 16px; border-radius: 8px; display: none; }
+    #resultado p { margin: 4px 0; }
+    #erro { color: red; margin-top: 10px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>📍 Buscador de CEP</h1>
+  <input type="text" id="cep" placeholder="Digite o CEP (ex: 01310-100)" maxlength="9">
+  <button onclick="buscarCEP()">Buscar</button>
+  <p id="erro">CEP não encontrado!</p>
+
+  <div id="resultado">
+    <p><strong>Logradouro:</strong> <span id="logradouro"></span></p>
+    <p><strong>Bairro:</strong> <span id="bairro"></span></p>
+    <p><strong>Cidade:</strong> <span id="localidade"></span></p>
+    <p><strong>Estado:</strong> <span id="uf"></span></p>
+    <p><strong>DDD:</strong> <span id="ddd"></span></p>
+  </div>
+
+  <script>
+    async function buscarCEP() {
+      const cep = document.getElementById('cep').value.replace('-', '')
+      const resultado = document.getElementById('resultado')
+      const erro = document.getElementById('erro')
+
+      resultado.style.display = 'none'
+      erro.style.display = 'none'
+
+      try {
+        const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`)
+        const dados = await response.json()
+
+        if (dados.erro) {
+          erro.style.display = 'block'
+          return
+        }
+
+        document.getElementById('logradouro').textContent = dados.logradouro
+        document.getElementById('bairro').textContent = dados.bairro
+        document.getElementById('localidade').textContent = dados.localidade
+        document.getElementById('uf').textContent = dados.uf
+        document.getElementById('ddd').textContent = dados.ddd
+
+        resultado.style.display = 'block'
+      } catch (e) {
+        erro.style.display = 'block'
+      }
+    }
+  </script>
+</body>
+</html>
